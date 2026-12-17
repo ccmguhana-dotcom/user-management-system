@@ -12,6 +12,20 @@ function loadTheme() {
   return localStorage.getItem('theme') || 'light';
 }
 
+function isNewerVersion(latest, current) {
+  const latestParts = String(latest || '').split('.').map((part) => Number.parseInt(part, 10) || 0);
+  const currentParts = String(current || '').split('.').map((part) => Number.parseInt(part, 10) || 0);
+  const length = Math.max(latestParts.length, currentParts.length);
+
+  for (let i = 0; i < length; i += 1) {
+    const next = latestParts[i] || 0;
+    const curr = currentParts[i] || 0;
+    if (next > curr) return true;
+    if (next < curr) return false;
+  }
+  return false;
+}
+
 export default function App() {
   const [session, setSession] = useState(loadSession);
   const [theme, setTheme] = useState(loadTheme);
@@ -165,6 +179,33 @@ export default function App() {
     setTheme((current) => current === 'dark' ? 'light' : 'dark');
   }
 
+  async function checkUpdate() {
+    setError('');
+    setStatus('');
+
+    if (!window.desktop) {
+      setStatus('Update checks are available in the desktop app.');
+      return;
+    }
+
+    try {
+      const currentVersion = await window.desktop.getVersion();
+      const data = await apiRequest('/app-version');
+      if (isNewerVersion(data?.latest, currentVersion)) {
+        if (data?.downloadUrl) {
+          window.alert(`New version ${data.latest} available`);
+          await window.desktop.openLink(data.downloadUrl);
+        } else {
+          setStatus(`New version ${data.latest} available (download URL not configured yet).`);
+        }
+      } else {
+        window.alert(`You are up to date (v${currentVersion})`);
+      }
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   const themeLabel = theme === 'dark' ? 'Light mode' : 'Dark mode';
 
   if (!session) {
@@ -247,6 +288,7 @@ export default function App() {
         <div className="session">
           <span>{session.user.name}</span>
           <span className="role">{session.user.role}</span>
+          <button type="button" onClick={checkUpdate}>Check for updates</button>
           <button onClick={toggleTheme}>{themeLabel}</button>
           <button onClick={signOut}>Sign out</button>
           </div>

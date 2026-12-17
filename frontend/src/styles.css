@@ -479,6 +479,7 @@ tbody tr:hover {
 }
 
 @media (prefers-reduced-motion: reduce) {
+
   *,
   *::before,
   *::after {

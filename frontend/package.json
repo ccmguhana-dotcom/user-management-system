@@ -1,18 +1,44 @@
 {
   "name": "user-management-frontend",
   "private": true,
-  "version": "0.0.1",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview"
+    "electron:build": "vite build --base=./ && electron-builder",
+    "preview": "vite preview",
+    "electron:start": "vite build --base=./ && electron ."
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.3.3",
-    "vite": "^5.4.10",
     "react": "^18.3.1",
-    "react-dom": "^18.3.1"
+    "react-dom": "^18.3.1",
+    "vite": "^5.4.10"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  },
+  "main": "main.cjs",
+  "description": "User Management Desktop App",
+  "author": "Colour Cube Media",
+  "build": {
+    "appId": "com.usermgmt.app",
+    "productName": "User Management",
+    "directories": {
+      "output": "release"
+    },
+    "files": [
+      "dist/**/*",
+      "main.cjs",
+      "preload.cjs"
+    ],
+    "mac": {
+      "target": "dmg"
+    },
+    "win": {
+      "target": "nsis"
+    }
+  }
 }
